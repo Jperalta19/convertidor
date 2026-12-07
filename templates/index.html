@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Convertidor Universal de Archivos</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-logo">⚡</div>
+        <div>
+          <h1>Convertidor Universal</h1>
+          <p class="subtitle">Documentos, imágenes, video, audio y datos</p>
+        </div>
+      </div>
+      <button type="button" id="btnShowFormats" class="btn btn-ghost">
+        Ver todos los formatos
+      </button>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Zona de subida -->
+    <section class="card upload-card">
+      <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Subir archivo">
+        <input type="file" id="fileInput" hidden />
+        <div class="drop-icon">📂</div>
+        <h2>Arrastra tu archivo aquí o haz clic para seleccionarlo</h2>
+        <p class="muted">
+          Detectamos el formato automáticamente y te mostramos todas las conversiones posibles
+        </p>
+        <div class="pill-row">
+          <span class="pill">📄 PDF, Word, Excel, PPT, MD</span>
+          <span class="pill">🖼️ PNG, JPG, WEBP, SVG, AVIF, ICO…</span>
+          <span class="pill">🎬 MP4, MKV, WEBM, MOV, AVI, GIF…</span>
+          <span class="pill">🎵 MP3, WAV, OGG, FLAC, OPUS…</span>
+        </div>
+      </div>
+
+      <!-- Archivo cargado -->
+      <div id="fileBar" class="file-bar hidden">
+        <div class="file-meta">
+          <span id="fileCatIcon" class="file-cat-icon">📄</span>
+          <div class="file-text">
+            <div class="file-name-row">
+              <strong id="fileName">documento.pdf</strong>
+              <span id="fileExtBadge" class="badge badge-primary">PDF</span>
+              <span id="fileCatBadge" class="badge badge-muted">Documentos</span>
+            </div>
+            <div id="fileSize" class="muted small">0 KB</div>
+          </div>
+        </div>
+        <button type="button" id="btnChangeFile" class="btn btn-ghost btn-sm">
+          Cambiar archivo
+        </button>
+      </div>
+    </section>
+
+    <!-- Selector dinámico de formato destino -->
+    <section id="targetSection" class="card hidden">
+      <div class="section-header">
+        <div>
+          <h3>¿A qué formato quieres convertirlo?</h3>
+          <p id="targetSummary" class="muted small">Elige entre todas las opciones compatibles</p>
+        </div>
+        <div class="search-wrap">
+          <input
+            type="search"
+            id="formatSearch"
+            placeholder="Filtrar formato (ej. docx, mp4, png…)"
+            autocomplete="off"
+          />
+        </div>
+      </div>
+
+      <div id="targetGroups" class="target-groups"></div>
+
+      <!-- Opciones avanzadas contextuales -->
+      <div id="optionsRow" class="options-row hidden">
+        <div id="qualityOption" class="option-item hidden">
+          <label for="qualitySelect">Calidad de salida</label>
+          <select id="qualitySelect">
+            <option value="high" selected>Alta (recomendada)</option>
+            <option value="medium">Media (equilibrada)</option>
+            <option value="low">Ligera (menor peso)</option>
+          </select>
+        </div>
+        <div id="dpiOption" class="option-item hidden">
+          <label for="dpiSelect">Resolución de páginas (DPI)</label>
+          <select id="dpiSelect">
+            <option value="120">120 DPI (ligero)</option>
+            <option value="180" selected>180 DPI (estándar)</option>
+            <option value="250">250 DPI (alta nitidez)</option>
+            <option value="300">300 DPI (impresión)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <div id="selectedHint" class="selected-hint muted">
+          Selecciona un formato destino arriba para continuar.
+        </div>
+        <button type="button" id="btnConvert" class="btn btn-primary btn-lg" disabled>
+          Convertir archivo
+        </button>
+      </div>
+    </section>
+
+    <!-- Progreso -->
+    <section id="progressSection" class="card progress-card hidden">
+      <div class="spinner"></div>
+      <div>
+        <h3 id="progressTitle">Convirtiendo archivo…</h3>
+        <p id="progressDesc" class="muted small">
+          Esto puede tardar unos segundos (o un poco más para videos largos).
+        </p>
+      </div>
+    </section>
+
+    <!-- Error -->
+    <section id="errorSection" class="card error-card hidden">
+      <div class="error-icon">⚠️</div>
+      <div class="error-body">
+        <h4>No se pudo completar la conversión</h4>
+        <p id="errorMessage"></p>
+      </div>
+      <button type="button" id="btnDismissError" class="btn btn-ghost btn-sm">Cerrar</button>
+    </section>
+
+    <!-- Resultado -->
+    <section id="resultSection" class="card result-card hidden">
+      <div class="result-top">
+        <div class="result-icon">✅</div>
+        <div class="result-info">
+          <h3>¡Conversión completada!</h3>
+          <p id="resultFilename" class="result-filename"></p>
+          <p id="resultStats" class="muted small"></p>
+          <p id="resultZipNote" class="zip-note hidden">
+            📦 Como el documento tiene varias páginas, empaquetamos todas las imágenes en un archivo ZIP.
+          </p>
+        </div>
+      </div>
+      <div class="result-actions">
+        <a id="btnDownload" href="#" class="btn btn-success btn-lg" download>
+          ⬇ Descargar archivo
+        </a>
+        <button type="button" id="btnConvertAnotherFmt" class="btn btn-ghost">
+          Convertir a otro formato
+        </button>
+        <button type="button" id="btnNewFile" class="btn btn-ghost">
+          Subir otro archivo
+        </button>
+      </div>
+    </section>
+
+    <!-- Historial de sesión -->
+    <section id="historySection" class="card hidden">
+      <div class="section-header">
+        <h3>Conversiones recientes en esta sesión</h3>
+      </div>
+      <ul id="historyList" class="history-list"></ul>
+    </section>
+  </main>
+
+  <!-- Modal con todos los formatos soportados -->
+  <div id="formatsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="modalTitle">Formatos soportados</h3>
+        <button type="button" id="btnCloseModal" class="btn btn-ghost btn-sm">✕</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p class="footer-copy">© 2026 <strong>JEPeralta</strong>. Todos los derechos reservados.</p>
+      <p class="footer-contact">
+        Para contactos:
+        <a
+          href="https://www.instagram.com/jperalta_/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="instagram-link"
+        >
+          <svg
+            class="instagram-icon"
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+          </svg>
+          <span>Instagram</span>
+        </a>
+      </p>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

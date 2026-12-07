@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Convertidor Universal
+Comment=Abrir el Convertidor Universal de Archivos en el navegador
+Exec=/home/jperaltar/Desktop/soc/convertidor/run.sh
+Path=/home/jperaltar/Desktop/soc/convertidor
+Icon=accessories-text-editor
+Terminal=true
+Categories=Utility;Office;AudioVideo;Graphics;
+StartupNotify=true
